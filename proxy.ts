@@ -13,6 +13,7 @@ import {
   cardEntryCsp,
   cardEntryFrameAncestors,
 } from "@/lib/billing/card-entry-csp";
+import { maintenanceOn } from "@/lib/maintenance";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
@@ -105,6 +106,7 @@ export async function proxy(request: NextRequest) {
 async function refreshForSsr(request: NextRequest) {
   if (
     process.env.NEXT_PUBLIC_API_MOCKING === "enabled" ||
+    maintenanceOn ||
     !shouldRefreshBeforeSsr(request)
   ) {
     return NextResponse.next({ request });

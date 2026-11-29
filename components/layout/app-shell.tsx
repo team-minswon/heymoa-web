@@ -13,8 +13,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { Providers } from "@/app/providers";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { FooterGate } from "@/components/FooterGate";
+import { TopBar } from "@/components/heymoa/landing/top-bar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import {
+  MaintenanceBanner,
+  MaintenanceView,
+} from "@/components/layout/maintenance-notice";
 import { NavbarGate } from "@/components/NavbarGate";
 import { GlobalRecordingIndicator } from "@/components/transcription/global-recording-indicator";
 import { DesktopRecordingControls } from "@/components/transcription/desktop-recording-controls";
@@ -29,23 +34,31 @@ import {
 } from "@/i18n/messages";
 import { getCurrentUserForSsr } from "@/lib/auth/server";
 import type { Locale } from "@/lib/i18n/locales";
+import { maintenanceOn } from "@/lib/maintenance";
 import "@/app/globals.css";
 
 export async function AppShell({
   locale,
   clientNamespaces = PRODUCT_NAMESPACES,
   analytics = true,
+  staysOpenDuringMaintenance = false,
   children,
 }: {
   locale: Locale;
   clientNamespaces?: readonly Namespace[];
   analytics?: boolean;
+  /** 점검 중에도 본문을 보이고 위에 배너만 얹는다. API 없이 그려지는 마케팅 면만 켠다. */
+  staysOpenDuringMaintenance?: boolean;
   children: React.ReactNode;
 }) {
   const initialUser = await getCurrentUserForSsr();
+  const closedForMaintenance = maintenanceOn && !staysOpenDuringMaintenance;
   const messages = messagesFor(locale);
+  const namespaces: readonly Namespace[] = closedForMaintenance
+    ? [...clientNamespaces, "landing"]
+    : clientNamespaces;
   const clientMessages = Object.fromEntries(
-    clientNamespaces.map((namespace) => [namespace, messages[namespace]])
+    namespaces.map((namespace) => [namespace, messages[namespace]])
   );
 
   return (
@@ -56,14 +69,25 @@ export async function AppShell({
             <BrowserHandoff />
             <DesktopLanguageSync />
             <div className="flex min-h-screen flex-col bg-[var(--el-canvas)] text-[var(--el-ink)]">
-              <NavbarGate>
-                <Navbar />
-              </NavbarGate>
+              {closedForMaintenance ? (
+                <TopBar />
+              ) : (
+                <NavbarGate>
+                  <Navbar />
+                </NavbarGate>
+              )}
               <GlobalRecordingIndicator />
               <DesktopRecordingControls />
 
+              {maintenanceOn && staysOpenDuringMaintenance ? (
+                <MaintenanceBanner locale={locale} />
+              ) : null}
               <main id="main" tabIndex={-1} className="flex-1 flex flex-col">
-                {children}
+                {closedForMaintenance ? (
+                  <MaintenanceView locale={locale} />
+                ) : (
+                  children
+                )}
               </main>
 
               <FooterGate>

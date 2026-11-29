@@ -7,6 +7,7 @@ import {
 } from "@/lib/auth/session-gate";
 import { acceptLanguageHeader } from "@/lib/i18n/document-locale";
 import { webMessage } from "@/lib/i18n/web-message";
+import { maintenanceOn } from "@/lib/maintenance";
 
 type ApiFetchOptions = RequestInit & {
   headers?: HeadersInit;
@@ -258,6 +259,14 @@ async function request<T>(
       null
     );
   };
+
+  if (maintenanceOn) {
+    throw new ApiError(
+      503,
+      { code: "SERVICE_MAINTENANCE", message: webMessage("serverUnavailable") },
+      null
+    );
+  }
 
   let response: Response;
   try {

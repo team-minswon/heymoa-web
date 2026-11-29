@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { CreateWorkspaceDialog } from "@/components/workspace/create-workspace-dialog";
 import { track } from "@/lib/analytics/track";
 import { useGetWorkspaces } from "@/lib/api/generated/workspaces/workspaces";
+import { maintenanceOn } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
 import { pickWorkspaceId } from "@/lib/workspaces/last-workspace";
 
@@ -18,21 +19,27 @@ export const WELCOME_PARAM = "welcome";
 
 const MARKETING_PILL = "h-12 rounded-full px-6 text-[15px]";
 
-export function LandingCta({
-  label,
-  className,
-  openOnWelcome = false,
-  tooltip,
-  member,
-  pricingPlan,
-}: {
+type LandingCtaProps = {
   label: string;
   className?: string;
   openOnWelcome?: boolean;
   tooltip?: ReactNode;
   member?: { label: string; to: "checkout" };
   pricingPlan?: "free" | "pro";
-}) {
+};
+
+export function LandingCta(props: LandingCtaProps) {
+  return maintenanceOn ? null : <OpenLandingCta {...props} />;
+}
+
+function OpenLandingCta({
+  label,
+  className,
+  openOnWelcome = false,
+  tooltip,
+  member,
+  pricingPlan,
+}: LandingCtaProps) {
   const t = useTranslations("landing.cta");
   const { status } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);

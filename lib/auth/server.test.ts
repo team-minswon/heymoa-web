@@ -93,3 +93,13 @@ it("SSR 갱신 후보는 POST 없이 클라이언트 탐침으로 넘긴다", as
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(vi.mocked(fetch).mock.calls[0][1]?.method).toBe("GET");
 });
+
+it("점검 중에는 쿠키가 있어도 세션을 읽지 않는다", async () => {
+  vi.stubEnv("NEXT_PUBLIC_MAINTENANCE_NOTICE", "1");
+  mockCookies.getAll.mockReturnValue([
+    { name: "access_token", value: "fixture" },
+  ]);
+  const { getCurrentUserForSsr } = await import("./server");
+  expect(await getCurrentUserForSsr()).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});

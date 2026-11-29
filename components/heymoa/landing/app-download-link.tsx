@@ -8,15 +8,18 @@ import { useLocale, useTranslations } from "next-intl";
 import { track } from "@/lib/analytics/track";
 import { desktopDownload } from "@/lib/desktop/downloads";
 import { localePath } from "@/lib/i18n/locales";
+import { maintenanceOn } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
 import { FOCUS } from "./tokens";
 import { PlatformIcon } from "@/components/heymoa/desktop-platform-icon";
 
-export function AppDownloadLink({
-  variant = "hero",
-}: {
-  variant?: "hero" | "nav";
-}) {
+type Variant = "hero" | "nav";
+
+export function AppDownloadLink({ variant = "hero" }: { variant?: Variant }) {
+  return maintenanceOn ? null : <OpenAppDownloadLink variant={variant} />;
+}
+
+function OpenAppDownloadLink({ variant }: { variant: Variant }) {
   const t = useTranslations("landing.download");
   const locale = useLocale();
   const router = useRouter();

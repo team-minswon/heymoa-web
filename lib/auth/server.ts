@@ -9,6 +9,7 @@ import { MOCK_ACCOUNT_LANGUAGE_COOKIE, MOCK_USER } from "@/lib/mocks/mock-user";
 import { requestLocale } from "@/lib/i18n/request-locale";
 import { isLocale } from "@/lib/i18n/locales";
 import { parseAuthSession } from "@/lib/auth/session-probe";
+import { maintenanceOn } from "@/lib/maintenance";
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
@@ -29,6 +30,8 @@ function serializeCookies(cookieStore: Awaited<ReturnType<typeof cookies>>) {
 
 export const getCurrentUserForSsr = cache(
   async (): Promise<AuthUser | null> => {
+    if (maintenanceOn) return null;
+
     if (shouldEnableMocking()) {
       const cookieStore = await cookies();
       // 목 계정 언어는 브라우저 MSW 가 쿠키에 남깁니다. 서버가 그린 첫 화면과 같아야 hydration 이 갈리지 않습니다.
