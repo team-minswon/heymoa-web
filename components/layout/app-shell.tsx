@@ -15,6 +15,10 @@ import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { FooterGate } from "@/components/FooterGate";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import {
+  MaintenanceBanner,
+  MaintenanceView,
+} from "@/components/layout/maintenance-notice";
 import { NavbarGate } from "@/components/NavbarGate";
 import { GlobalRecordingIndicator } from "@/components/transcription/global-recording-indicator";
 import { DesktopRecordingControls } from "@/components/transcription/desktop-recording-controls";
@@ -29,20 +33,24 @@ import {
 } from "@/i18n/messages";
 import { getCurrentUserForSsr } from "@/lib/auth/server";
 import type { Locale } from "@/lib/i18n/locales";
+import { maintenanceOn } from "@/lib/maintenance";
 import "@/app/globals.css";
 
 export async function AppShell({
   locale,
   clientNamespaces = PRODUCT_NAMESPACES,
   analytics = true,
+  staysOpenDuringMaintenance = false,
   children,
 }: {
   locale: Locale;
   clientNamespaces?: readonly Namespace[];
   analytics?: boolean;
+  /** 점검 중에도 본문을 보이고 위에 배너만 얹는다. API 없이 그려지는 마케팅 면만 켠다. */
+  staysOpenDuringMaintenance?: boolean;
   children: React.ReactNode;
 }) {
-  const initialUser = await getCurrentUserForSsr();
+  const initialUser = maintenanceOn ? null : await getCurrentUserForSsr();
   const messages = messagesFor(locale);
   const clientMessages = Object.fromEntries(
     clientNamespaces.map((namespace) => [namespace, messages[namespace]])
@@ -62,8 +70,15 @@ export async function AppShell({
               <GlobalRecordingIndicator />
               <DesktopRecordingControls />
 
+              {maintenanceOn && staysOpenDuringMaintenance ? (
+                <MaintenanceBanner locale={locale} />
+              ) : null}
               <main id="main" tabIndex={-1} className="flex-1 flex flex-col">
-                {children}
+                {maintenanceOn && !staysOpenDuringMaintenance ? (
+                  <MaintenanceView locale={locale} />
+                ) : (
+                  children
+                )}
               </main>
 
               <FooterGate>

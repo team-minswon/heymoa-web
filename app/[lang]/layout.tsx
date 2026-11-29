@@ -28,6 +28,7 @@ export default async function MarketingRootLayout({
     <AppShell
       locale={locale}
       clientNamespaces={["common", "auth", "landing", "help"]}
+      staysOpenDuringMaintenance
     >
       {children}
     </AppShell>

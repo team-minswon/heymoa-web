@@ -9,6 +9,7 @@ import {
   SessionExpiredError,
 } from "@/lib/auth/session-gate";
 import { acceptLanguageHeader } from "@/lib/i18n/document-locale";
+import { maintenanceOn } from "@/lib/maintenance";
 
 class AuthApiError extends Error {
   code?: string;
@@ -52,6 +53,7 @@ async function postAuth<T>(
   allowEmptyData = false,
   signal?: AbortSignal
 ) {
+  if (maintenanceOn) throw new Error("SERVICE_MAINTENANCE");
   const response = await fetch(buildApiUrl(path), {
     method: "POST",
     credentials: "include",
@@ -63,6 +65,7 @@ async function postAuth<T>(
 }
 
 async function fetchMe(hasRetried = false): Promise<AuthUser | null> {
+  if (maintenanceOn) return null;
   if (isSessionExpired()) {
     throw new SessionExpiredError();
   }

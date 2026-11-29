@@ -102,5 +102,10 @@
     "copied": "Copied to clipboard.",
     "failed": "Couldn't copy. Select the text and copy it manually."
   },
-  "helpTip": "Help: {label}"
+  "helpTip": "Help: {label}",
+  "maintenance": {
+    "banner": "HeyMoa is unavailable until Wednesday, December 2 due to scheduled maintenance. Your meetings and data are kept safe.",
+    "title": "We're under maintenance",
+    "description": "HeyMoa is paused until Wednesday, December 2 for maintenance. Sign-in and meeting recording are unavailable in the meantime. Your saved meetings and data are kept as they are, and you can pick up where you left off once maintenance is over. Sorry for the inconvenience."
+  }
 }
